@@ -1,0 +1,7 @@
+.env
+.env.local
+node_modules/
+npm-debug.log*
+coverage/
+screenshots/*.png
+.DS_Store
