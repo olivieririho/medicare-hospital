@@ -92,12 +92,17 @@ body {
 .topbar h1 { margin: 2px 0; }
 .eyebrow { margin: 0; color: #667085; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
 .user-pill { border-radius: 20px; background: #e4eef7; color: #1769aa; padding: 8px 12px; font-weight: 700; font-size: 14px; }
+.page-message { display: none; margin: -8px 0 16px; padding: 10px 12px; border-radius: 7px; color: #8a2c0d; background: #fff3e8; }
+.page-message.visible { display: block; }
 .view { display: none; }
 .view.active { display: block; }
 .stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
 .stat-card { display: flex; flex-direction: column; gap: 8px; padding: 22px; border-radius: 12px; background: white; border-left: 5px solid #1769aa; box-shadow: 0 5px 18px rgba(18,61,98,.07); }
 .stat-card span { color: #667085; }
 .stat-card strong { font-size: 32px; color: #1769aa; }
+.status-grid { margin-top: 16px; }
+.status-card { padding: 16px 20px; border-left-color: #7aa6c9; }
+.status-card strong { font-size: 25px; }
 .panel { background: white; border-radius: 12px; padding: 18px; box-shadow: 0 5px 18px rgba(18,61,98,.07); }
 .panel h2 { margin: 4px 0 14px; font-size: 18px; }
 .table-wrap { overflow-x: auto; }

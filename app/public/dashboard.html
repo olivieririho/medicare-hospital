@@ -28,12 +28,18 @@
       </div>
       <span id="current-user" class="user-pill">User</span>
     </header>
+    <p id="page-message" class="page-message" role="status" aria-live="polite"></p>
 
     <section id="dashboard-view" class="view active">
       <div class="stat-grid">
         <article class="stat-card"><span>Total patients</span><strong id="patient-total">0</strong></article>
         <article class="stat-card"><span>Total doctors</span><strong id="doctor-total">0</strong></article>
         <article class="stat-card"><span>Total appointments</span><strong id="appointment-total">0</strong></article>
+      </div>
+      <div class="stat-grid status-grid">
+        <article class="stat-card status-card"><span>Scheduled</span><strong id="scheduled-total">0</strong></article>
+        <article class="stat-card status-card"><span>Completed</span><strong id="completed-total">0</strong></article>
+        <article class="stat-card status-card"><span>Cancelled</span><strong id="cancelled-total">0</strong></article>
       </div>
       <article class="panel">
         <h2>Recent appointments</h2>

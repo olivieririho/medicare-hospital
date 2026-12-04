@@ -27,4 +27,11 @@ SELECT p.id, d.id, 'Fictional routine-check diagnosis', 'Fictional observation a
        'Sample academic medical record'
 FROM patients p CROSS JOIN doctors d
 WHERE p.patient_number = 'PAT-002' AND d.doctor_number = 'DOC-002'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM medical_records existing
+    WHERE existing.patient_id = p.id
+      AND existing.doctor_id = d.id
+      AND existing.diagnosis = 'Fictional routine-check diagnosis'
+  )
 ON CONFLICT DO NOTHING;

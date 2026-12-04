@@ -8,16 +8,7 @@ MediCare is a fictional hospital management application for an academic DevOps p
 - Project: Design and Implementation of a Containerized Hospital Management System Using DevOps Practices with Docker and Kubernetes
 
 ## Current implementation stage
-Stage 2 provides the application foundation:
-- Node.js and Express server
-- PostgreSQL schema and fictional seed data
-- Environment-variable template
-- Secure password hashing dependency
-- Session-based login and logout
-- Protected-session API
-- Login page
-- Health endpoint
-- Git ignore and Docker ignore files
+Frontend and backend implementation is complete. Docker, Kubernetes, and the remaining DevOps work are intentionally deferred until this stage is confirmed.
 
 ## Requirements
 - Ubuntu/Linux or WSL2
@@ -35,7 +26,7 @@ npm install
 
 Change the values in `.env` locally. Never commit `.env`.
 
-## Run the foundation
+## Run the application
 Because WSL may expose a Windows Node/npm path, explicitly prefer Linux Node:
 
 ```bash
@@ -93,31 +84,28 @@ The verified healthy response is:
 
 Fictional development login: `admin` / `Admin123!`.
 
-## Stage 4: application modules
-The application now includes:
-- Session login, logout, protected APIs, and administrator/staff roles
-- Dashboard totals and recent appointment history
-- Patient registration, search, update, and administrator deletion
-- Doctor registration, specialty management, update, and administrator deletion
-- Appointment creation, patient/doctor assignment, status updates, and cancellation
-- Fictional medical record creation, linking, viewing, updates, and administrator deletion
-- Responsive sidebar frontend and system-health view
+## Frontend and backend functionality
+- Authentication: bcrypt-hashed credentials, login/logout, regenerated sessions on login, admin/staff roles, and protected dashboard/API routes.
+- Dashboard: patient/doctor/appointment totals, scheduled/completed/cancelled counts, and recent appointments.
+- Patients: register, list, search by name/ID/telephone, edit, and administrator-only deletion. Inputs are validated server-side.
+- Doctors: register, list, search, update contact details and specialties, and administrator-only deletion.
+- Appointments: assign a patient and doctor, record date/time/reason, update status, cancel while retaining history, and list history.
+- Medical records: add fictional consultation records linked to patients/doctors/appointments, view records, update details, and administrator-only deletion.
+- System health: `/health` reports application and PostgreSQL connectivity. Database failures return HTTP 503; errors are logged without exposing stack traces to clients.
+- User interface: responsive blue-and-white dashboard, sidebar navigation, data tables, search controls, dialogs, validation feedback, and logout.
 
-Start and verify:
+The sample accounts are fictional: `admin` / `Admin123!` and `staff` / `Admin123!`. Change these before any public deployment; this is an academic demonstration, not a production clinical system.
+
+Run the app and tests:
 
 ```bash
 PATH=/usr/bin:$PATH /usr/bin/node app/server.js
 curl -i http://127.0.0.1:3000/health
-curl -i http://127.0.0.1:3000/dashboard.html
+/usr/bin/node --test tests/*.test.js
 ```
 
-Open `http://127.0.0.1:3000/login.html` and sign in with `admin` / `Admin123!`.
-The verified live dashboard showed:
-- 2 patients
-- 2 doctors
-- 2 appointments after validation
-- Recent appointment history
+Open `http://127.0.0.1:3000/login.html` and sign in with either sample account. The dashboard route redirects unauthenticated users to the login page.
 
-Authorization verification:
-- Staff can use application APIs but receives HTTP 403 when attempting administrator-only delete operations.
-- Unauthenticated API requests receive HTTP 401.
+The integration test covers health, login/logout, protected routes, dashboard summaries, patient/doctor CRUD, appointments, medical records, input validation, and role restrictions. Validation test cases cover bad dates, IDs, times, enums, lengths, and email values.
+
+Latest local verification: **4 tests passed, 0 failed**. Browser verification confirmed the login page, authenticated dashboard, live summary cards, and patient navigation. Do not treat Docker or Kubernetes as tested/deployed at this stage.

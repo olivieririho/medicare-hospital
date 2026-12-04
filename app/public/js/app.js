@@ -4,6 +4,21 @@ const dialog = document.getElementById("editor-dialog");
 const form = document.getElementById("editor-form");
 const fields = document.getElementById("editor-fields");
 const message = document.getElementById("editor-message");
+const pageMessage = document.getElementById("page-message");
+
+function showPageMessage(text = "") {
+  pageMessage.textContent = text;
+  pageMessage.classList.toggle("visible", Boolean(text));
+}
+
+async function loadSafely(loader) {
+  try {
+    showPageMessage();
+    await loader();
+  } catch (error) {
+    if (error.message !== "Authentication required") showPageMessage(error.message);
+  }
+}
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -36,6 +51,9 @@ async function loadDashboard() {
   document.getElementById("patient-total").textContent = data.totals.patients;
   document.getElementById("doctor-total").textContent = data.totals.doctors;
   document.getElementById("appointment-total").textContent = data.totals.appointments;
+  document.getElementById("scheduled-total").textContent = data.totals.appointmentStatuses.scheduled || 0;
+  document.getElementById("completed-total").textContent = data.totals.appointmentStatuses.completed || 0;
+  document.getElementById("cancelled-total").textContent = data.totals.appointmentStatuses.cancelled || 0;
   document.getElementById("recent-appointments").innerHTML = data.recentAppointments.map(row => `
     <tr><td>${escapeHtml(row.patient_name)}</td><td>${escapeHtml(row.doctor_name)}</td>
     <td>${escapeHtml(dateOnly(row.appointment_date))}</td><td>${escapeHtml(row.appointment_time)}</td>
@@ -187,33 +205,45 @@ document.querySelectorAll(".nav-link").forEach(button => button.addEventListener
   button.classList.add("active");
   document.getElementById(`${button.dataset.view}-view`).classList.add("active");
   document.getElementById("page-title").textContent = button.textContent;
-  if (button.dataset.view === "dashboard") loadDashboard();
-  if (button.dataset.view === "patients") loadPatients();
-  if (button.dataset.view === "doctors") loadDoctors();
-  if (button.dataset.view === "appointments") loadAppointments();
-  if (button.dataset.view === "records") loadRecords();
-  if (button.dataset.view === "system") loadSystem();
+  const loaders = {
+    dashboard: loadDashboard,
+    patients: loadPatients,
+    doctors: loadDoctors,
+    appointments: loadAppointments,
+    records: loadRecords,
+    system: loadSystem
+  };
+  loadSafely(loaders[button.dataset.view]);
 }));
 
 document.querySelectorAll("[data-add]").forEach(button => button.addEventListener("click", async () => {
-  if (button.dataset.add === "appointment" || button.dataset.add === "record") {
-    cache.patients = await api("/api/patients");
-    cache.doctors = await api("/api/doctors");
+  try {
+    showPageMessage();
+    if (button.dataset.add === "appointment" || button.dataset.add === "record") {
+      cache.patients = await api("/api/patients");
+      cache.doctors = await api("/api/doctors");
+    }
+    openEditor(button.dataset.add);
+  } catch (error) {
+    if (error.message !== "Authentication required") showPageMessage(error.message);
   }
-  openEditor(button.dataset.add);
 }));
 
 document.addEventListener("click", async event => {
   const edit = event.target.closest("[data-edit]");
   const remove = event.target.closest("[data-delete]");
   if (edit) {
-    const type = edit.dataset.edit;
-    if (type === "appointment" || type === "record") {
-      cache.patients = await api("/api/patients");
-      cache.doctors = await api("/api/doctors");
+    try {
+      const type = edit.dataset.edit;
+      if (type === "appointment" || type === "record") {
+        cache.patients = await api("/api/patients");
+        cache.doctors = await api("/api/doctors");
+      }
+      const item = cache[type === "record" ? "records" : `${type}s`].find(row => row.id === Number(edit.dataset.id));
+      openEditor(type, item);
+    } catch (error) {
+      if (error.message !== "Authentication required") showPageMessage(error.message);
     }
-    const item = cache[type === "record" ? "records" : `${type}s`].find(row => row.id === Number(edit.dataset.id));
-    openEditor(type, item);
   }
   if (remove) {
     const type = remove.dataset.delete;
@@ -226,16 +256,21 @@ document.addEventListener("click", async event => {
       if (type === "appointment") loadAppointments();
       if (type === "record") loadRecords();
     } catch (error) {
-      alert(error.message);
+      showPageMessage(error.message);
     }
   }
 });
 
-document.getElementById("patient-search").addEventListener("input", () => loadPatients());
-document.getElementById("doctor-search").addEventListener("input", () => loadDoctors());
+document.getElementById("patient-search").addEventListener("input", () => loadSafely(loadPatients));
+document.getElementById("doctor-search").addEventListener("input", () => loadSafely(loadDoctors));
 document.getElementById("logout-button").addEventListener("click", async () => {
-  await fetch("/api/auth/logout", { method: "POST" });
-  window.location.assign("/login.html");
+  try {
+    const response = await fetch("/api/auth/logout", { method: "POST" });
+    if (!response.ok) throw new Error("Could not log out. Please try again.");
+    window.location.assign("/login.html");
+  } catch (error) {
+    showPageMessage(error.message);
+  }
 });
 
 async function initialize() {
@@ -244,7 +279,9 @@ async function initialize() {
     currentUser = result.user;
     document.getElementById("current-user").textContent = `${currentUser.fullName} (${currentUser.role})`;
     await loadDashboard();
-  } catch (_) {}
+  } catch (error) {
+    if (error.message !== "Authentication required") showPageMessage(error.message);
+  }
 }
 
 initialize();
