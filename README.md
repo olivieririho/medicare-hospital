@@ -92,3 +92,32 @@ The verified healthy response is:
 ```
 
 Fictional development login: `admin` / `Admin123!`.
+
+## Stage 4: application modules
+The application now includes:
+- Session login, logout, protected APIs, and administrator/staff roles
+- Dashboard totals and recent appointment history
+- Patient registration, search, update, and administrator deletion
+- Doctor registration, specialty management, update, and administrator deletion
+- Appointment creation, patient/doctor assignment, status updates, and cancellation
+- Fictional medical record creation, linking, viewing, updates, and administrator deletion
+- Responsive sidebar frontend and system-health view
+
+Start and verify:
+
+```bash
+PATH=/usr/bin:$PATH /usr/bin/node app/server.js
+curl -i http://127.0.0.1:3000/health
+curl -i http://127.0.0.1:3000/dashboard.html
+```
+
+Open `http://127.0.0.1:3000/login.html` and sign in with `admin` / `Admin123!`.
+The verified live dashboard showed:
+- 2 patients
+- 2 doctors
+- 2 appointments after validation
+- Recent appointment history
+
+Authorization verification:
+- Staff can use application APIs but receives HTTP 403 when attempting administrator-only delete operations.
+- Unauthenticated API requests receive HTTP 401.
