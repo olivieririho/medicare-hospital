@@ -56,3 +56,39 @@ Before PostgreSQL is running, the current verified response is:
 HTTP/1.1 503 Service Unavailable
 {"status":"degraded","application":"MediCare API","database":"disconnected"}
 ```
+
+## Stage 3: local PostgreSQL
+Install PostgreSQL on Ubuntu/WSL:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y postgresql postgresql-client
+sudo pg_ctlcluster 18 main start
+pg_lsclusters
+```
+
+Create and initialize the database:
+
+```bash
+sudo -u postgres psql -c "CREATE ROLE medicare LOGIN PASSWORD 'change-this-local-development-password';"
+sudo -u postgres createdb -O medicare medicare
+PGPASSWORD='change-this-local-development-password' psql -h 127.0.0.1 \
+  -U medicare -d medicare -f database/schema.sql
+PGPASSWORD='change-this-local-development-password' psql -h 127.0.0.1 \
+  -U medicare -d medicare -f database/seed.sql
+```
+
+Start the application:
+
+```bash
+PATH=/usr/bin:$PATH /usr/bin/node app/server.js
+curl -i http://127.0.0.1:3000/health
+```
+
+The verified healthy response is:
+
+```json
+{"status":"healthy","application":"MediCare API","database":"connected"}
+```
+
+Fictional development login: `admin` / `Admin123!`.
