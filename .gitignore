@@ -5,3 +5,22 @@ npm-debug.log*
 coverage/
 screenshots/*.png
 .DS_Store
+# Temporary files
+tmp/
+temp/
+ Database backups
+*.sql.backup
+*.dump
+
+# IDE settings
+.vscode/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+
