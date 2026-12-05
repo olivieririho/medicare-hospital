@@ -26,6 +26,21 @@ npm install
 
 Change the values in `.env` locally. Never commit `.env`.
 
+### Connect to Neon PostgreSQL
+1. In Neon Console, open the project and select **Connect**. Choose the database and role used by MediCare, then copy the **pooled** connection string (the hostname commonly contains `-pooler`).
+2. Put the complete string in the local `.env` file as `DATABASE_URL=...`, and set `DB_SSL=true`. Keep the connection string private; never paste it into source code, issues, or commits.
+3. Keep `DB_SSL_REJECT_UNAUTHORIZED=true` so the server validates Neon’s TLS certificate. Only change that setting if your provider explicitly requires it and you understand the security trade-off.
+4. Apply the schema and fictional seed data using the app's local `.env`:
+
+```bash
+cd ~/MediCare
+/usr/bin/node scripts/init-db.js
+```
+
+Then start the app as usual and verify `curl -i http://127.0.0.1:3000/health` reports `"database":"connected"`. This Neon connection has not been tested until that health check succeeds.
+
+When `DATABASE_URL` is empty, the app continues using the local `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` settings.
+
 ## Run the application
 Because WSL may expose a Windows Node/npm path, explicitly prefer Linux Node:
 
