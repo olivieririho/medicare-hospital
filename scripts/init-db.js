@@ -1,7 +1,9 @@
-require("dotenv").config();
+const path = require("node:path");
+require("dotenv").config({
+  path: [path.join(__dirname, "../app/.env"), path.join(__dirname, "../.env")]
+});
 
 const fs = require("node:fs/promises");
-const path = require("node:path");
 const pool = require("../app/config/database");
 
 async function initializeDatabase() {

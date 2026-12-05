@@ -10,6 +10,16 @@ MediCare is a fictional hospital management application for an academic DevOps p
 ## Current implementation stage
 Frontend and backend implementation is complete. Docker, Kubernetes, and the remaining DevOps work are intentionally deferred until this stage is confirmed.
 
+## Project structure
+- `app/server.js` composes middleware and mounts API routes.
+- `app/routes/` defines auth, dashboard, patient, doctor, appointment, and medical-record endpoints.
+- `app/controllers/` contains the corresponding request handlers.
+- `app/config/database.js` configures PostgreSQL using `DATABASE_URL` or local DB variables.
+- `app/public/` contains the login entry page, dashboard, styles, and browser scripts.
+- `app/package.json` defines the application package; the root `package.json` manages the workspace, shared scripts, and tests.
+- `app/.env` is preferred for local application settings. The root `.env` remains a fallback for existing setups. Both are ignored by Git.
+- Database SQL and operational scripts remain at the repository root.
+
 ## Requirements
 - Ubuntu/Linux or WSL2
 - Node.js 22 and npm
@@ -20,15 +30,15 @@ Frontend and backend implementation is complete. Docker, Kubernetes, and the rem
 ## Environment setup
 ```bash
 cd ~/MediCare
-cp -n .env.example .env
+cp -n app/.env.example app/.env
 npm install
 ```
 
-Change the values in `.env` locally. Never commit `.env`.
+The app loads `app/.env` first and the repository-root `.env` as fallback. Change values locally; neither `.env` file should be committed.
 
 ### Connect to Neon PostgreSQL
 1. In Neon Console, open the project and select **Connect**. Choose the database and role used by MediCare, then copy the **pooled** connection string (the hostname commonly contains `-pooler`).
-2. Put the complete string in the local `.env` file as `DATABASE_URL=...`, and set `DB_SSL=true`. Keep the connection string private; never paste it into source code, issues, or commits.
+2. Put the complete string in `app/.env` as `DATABASE_URL=...`, and set `DB_SSL=true`. Keep the connection string private; never paste it into source code, issues, or commits.
 3. Keep `DB_SSL_REJECT_UNAUTHORIZED=true` so the server validates Neon’s TLS certificate. Only change that setting if your provider explicitly requires it and you understand the security trade-off.
 4. Apply the schema and fictional seed data using the app's local `.env`:
 
@@ -123,4 +133,6 @@ Open `http://127.0.0.1:3000/login.html` and sign in with either sample account. 
 
 The integration test covers health, login/logout, protected routes, dashboard summaries, patient/doctor CRUD, appointments, medical records, input validation, and role restrictions. Validation test cases cover bad dates, IDs, times, enums, lengths, and email values.
 
-Latest local verification: **4 tests passed, 0 failed**. Browser verification confirmed the login page, authenticated dashboard, live summary cards, and patient navigation. Do not treat Docker or Kubernetes as tested/deployed at this stage.
+The tests cover login/logout, protected routes, dashboard summaries, management API CRUD, input validation, and role restrictions. The integration suite creates and removes fictional test rows; run it against an isolated test database, not production data.
+
+Latest structural-refactor verification: **4 tests passed** against an isolated local PostgreSQL test database; five route smoke checks passed. Neon connectivity was not tested. Do not treat Docker or Kubernetes as tested/deployed at this stage.

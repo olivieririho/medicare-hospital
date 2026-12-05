@@ -1,24 +1,13 @@
 {
-  "name": "medicare-hospital-management-system",
-  "version": "1.0.0",
+  "name": "medicare-workspace",
   "private": true,
-  "description": "Containerized hospital management application for academic DevOps demonstration",
-  "main": "app/server.js",
+  "workspaces": [
+    "app"
+  ],
   "scripts": {
-    "start": "node app/server.js",
-    "dev": "nodemon app/server.js",
+    "start": "npm run start --workspace medicare-app",
+    "dev": "npm run dev --workspace medicare-app",
     "db:init": "node scripts/init-db.js",
     "test": "node --test tests/*.test.js"
-  },
-  "dependencies": {
-    "bcryptjs": "^3.0.3",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "express-session": "^1.19.0",
-    "helmet": "^8.3.0",
-    "pg": "^8.23.1"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.14"
   }
 }

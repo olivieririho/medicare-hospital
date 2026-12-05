@@ -3,7 +3,8 @@
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+COPY app/package.json ./app/package.json
+RUN npm ci --omit=dev --workspace medicare-app
 
 FROM node:22-alpine AS runtime
 ENV NODE_ENV=production
@@ -12,7 +13,6 @@ WORKDIR /app
 
 RUN addgroup -S medicare && adduser -S medicare -G medicare
 COPY --from=build --chown=medicare:medicare /app/node_modules ./node_modules
-COPY --chown=medicare:medicare package.json ./
 COPY --chown=medicare:medicare app ./app
 
 USER medicare
